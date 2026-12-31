@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Agent — Personal AI</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Local Agent</div>
+            <div class="brand-sub">Runs on your PC</div>
+          </div>
+        </div>
+        <button class="icon-btn mobile-only" id="closeSidebarBtn" title="Close sidebar" aria-label="Close sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <button class="new-chat-btn" id="newChatBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>New chat</span>
+      </button>
+
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="chatSearch" placeholder="Search chats..." autocomplete="off" />
+      </div>
+
+      <div class="sidebar-section-label">Conversations</div>
+      <nav class="chat-list" id="chatList" aria-label="Conversation history"></nav>
+
+      <div class="sidebar-footer">
+        <div class="footer-actions footer-actions-3">
+          <button class="footer-btn" id="openNotesBtn" title="Saved Notes">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+            <span>Notes</span>
+          </button>
+          <button class="footer-btn" id="openAuditBtn" title="PC Activity Log">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Log</span>
+          </button>
+          <button class="footer-btn" id="openSettingsBtn" title="Agent Settings">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+          </button>
+        </div>
+
+        <div class="model-row">
+          <span class="status-dot" id="ollamaStatusDot" title="Checking Ollama..."></span>
+          <select id="modelSelect" aria-label="Select Ollama model"></select>
+          <button class="icon-btn" id="refreshModelsBtn" title="Refresh models" aria-label="Refresh models">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main Chat Area -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="openSidebarBtn" title="Open sidebar" aria-label="Open sidebar">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="chat-title" id="chatTitle">New chat</h1>
+        </div>
+        <div class="topbar-right">
+          <button class="pill-btn perm-pill auto_except_delete" id="permModeBtn" title="Toggle PC permission mode">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span id="permModeLabel">Auto (no deletes)</span>
+          </button>
+          <button class="pill-btn" id="toolsPill" title="Configure tools">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span id="toolsCountLabel">Tools</span>
+          </button>
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle light/dark theme" aria-label="Toggle theme">
+            <svg class="sun-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg class="moon-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="banner error-banner hidden" id="ollamaBanner">
+        <span id="ollamaBannerText">Cannot reach Ollama. Start Ollama to begin chatting.</span>
+        <button class="banner-btn" id="retryConnectBtn">Retry</button>
+      </div>
+
+      <section class="messages" id="messages">
+        <div class="empty-state" id="emptyState">
+          <div class="hero-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
+            </svg>
+          </div>
+          <h2>What can I help you with?</h2>
+          <p class="hero-sub">Private, local AI powered by Ollama. Works directly on your PC with vision, cursor &amp; keyboard — only asks permission when you tell it to, and protects your files from deletion.</p>
+          <div class="suggestions">
+            <button class="suggestion-card" data-prompt="Look at my screen and list the open windows and clickable buttons you see.">
+              <div class="suggestion-title">See &amp; inspect my screen</div>
+              <div class="suggestion-desc">Vision + UI Automation coordinates</div>
+            </button>
+            <button class="suggestion-card" data-prompt="Open Notepad, focus it, and type 'Hello from my local AI agent!'">
+              <div class="suggestion-title">Control keyboard &amp; apps</div>
+              <div class="suggestion-desc">Launch, focus, and type automatically</div>
+            </button>
+            <button class="suggestion-card" data-prompt="Check my PC specs and free disk space, then give me a quick health summary.">
+              <div class="suggestion-title">Inspect my PC</div>
+              <div class="suggestion-desc">CPU, RAM, OS, and disk space</div>
+            </button>
+            <button class="suggestion-card" data-prompt="Search the web for the latest major AI model releases and summarize the highlights with links.">
+              <div class="suggestion-title">Search the web</div>
+              <div class="suggestion-desc">Latest AI releases with source links</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="composer-wrap">
+        <div class="composer">
+          <textarea
+            id="promptInput"
+            rows="1"
+            placeholder="Message your local agent..."
+            aria-label="Message input"
+          ></textarea>
+          <div class="composer-actions">
+            <button class="send-btn" id="sendBtn" title="Send (Enter)" aria-label="Send message">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </button>
+            <button class="stop-btn hidden" id="stopBtn" title="Stop generating (Esc)" aria-label="Stop generating">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="composer-hint">
+          <span id="composerModelHint">Local model</span>
+          <span>·</span>
+          <span>Enter to send, Shift+Enter for new line</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-header">
+        <h3 id="settingsTitle">Agent Settings</h3>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="systemPromptInput">System Prompt</label>
+          <textarea id="systemPromptInput" rows="4"></textarea>
+          <button class="link-btn" id="resetPromptBtn" type="button">Reset to default</button>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="tempInput">Temperature <span class="mono-val" id="tempVal">0.3</span></label>
+            <input type="range" id="tempInput" min="0" max="1.5" step="0.05" value="0.3" />
+          </div>
+          <div class="field">
+            <label for="ctxInput">Context Window (tokens)</label>
+            <select id="ctxInput">
+              <option value="4096">4096</option>
+              <option value="8192" selected>8192</option>
+              <option value="16384">16384</option>
+              <option value="32768">32768</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="permModeSelect">PC &amp; Cursor Permission Mode</label>
+          <select id="permModeSelect">
+            <option value="auto_except_delete">Auto (no deletes) — full control, only asks for deletions or when you say "ask permission" (default)</option>
+            <option value="auto_reads">Auto reads — auto-allow reads/screen looks, ask for clicks, keys, edits &amp; commands</option>
+            <option value="ask_all">Ask all PC — ask permission before every PC, cursor &amp; keyboard action</option>
+          </select>
+          <div class="field-hint">Personal file deletions and destructive commands always ask for confirmation. Emergency fail-safe: move your mouse to the top-left corner (0, 0) anytime to abort cursor movement or typing.</div>
+        </div>
+
+        <div class="field">
+          <label>Tools</label>
+          <div class="tools-grid" id="toolsToggleList"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="primary-btn" id="saveSettingsBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes Drawer -->
+  <div class="modal-backdrop hidden" id="notesDrawer">
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+      <div class="modal-header">
+        <h3 id="notesTitle">Saved Notes</h3>
+        <button class="icon-btn" id="closeNotesBtn" aria-label="Close notes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="notesList"></div>
+    </div>
+  </div>
+
+  <!-- PC Activity Log Drawer -->
+  <div class="modal-backdrop hidden" id="auditDrawer">
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="auditTitle">
+      <div class="modal-header">
+        <h3 id="auditTitle">PC Activity Log</h3>
+        <button class="icon-btn" id="closeAuditBtn" aria-label="Close activity log">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="auditList"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

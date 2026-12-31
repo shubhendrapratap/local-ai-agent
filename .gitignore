@@ -1,0 +1,19 @@
+# Secrets & private local agent data (DO NOT COMMIT)
+data/
+*.log
+*.pin
+mobile_pin.txt
+
+# Python environment & cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
